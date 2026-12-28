@@ -1,0 +1,20 @@
+name: Build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - run: |
+          for z in *.zip; do [ -f "$z" ] && unzip -o "$z"; done
+          POM=$(find . -name pom.xml | head -n 1)
+          if [ -z "$POM" ]; then echo "pom.xml was not uploaded"; exit 1; fi
+          mvn -B -f "$POM" package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SkyWars
+          path: '**/target/*.jar'
